@@ -114,6 +114,72 @@ Anordnung der Matrizen (Blick von vorne):
 
 (Auf welcher Seite der Dateneingang (DIN) von Matrix 1 liegt, ergibt sich aus der Beschriftung der JST-Stecker – beides geht, es ändert nur eine Einstellung im Programm. Der Pixel-Test in Phase 2 bestätigt die Anordnung.)
 
+### 3.1 Stückliste (komplett)
+
+**Vorhanden**
+
+| Nr. | Teil | Anzahl | Verwendung |
+|-----|------|--------|------------|
+| H1 | ESP32-WROOM-32 DevKit | 1 | Steuerung, Daten an **GPIO 21** |
+| H2 | WS2812B-Matrix 8×32 (JST links + rechts, Einspeisekabel mittig) | 3 | Anzeige 96×8 |
+| H3 | Netzteil 5 V / 3 A mit Schraubklemmen | 1 | Versorgung |
+| H4 | Widerstand 330 Ω | 1 | Datenleitung GPIO 21 → DIN Matrix 1 |
+| H5 | Elko 1000 µF (≥ 6,3 V) | 1 | an 5 V/GND am Einspeisepunkt |
+| H6 | Breadboard | 1 | nur für ESP32, Widerstand und Signalleitung |
+| H7 | Kabel | – | siehe unten |
+
+**Noch zu prüfen bzw. ggf. besorgen**
+
+| Nr. | Teil | Anzahl | Wofür | Hinweis |
+|-----|------|--------|-------|---------|
+| Z1 | Verbindungsklemmen 5-fach (z. B. WAGO 221-415) | 2 | Verteiler: eine Klemme für **5 V**, eine für **GND** | An jede Klemme: Netzteil + 3 Matrizen + ESP32 = 5 Leitungen. Die Schraubklemmen des Netzteils nehmen meist nicht so viele Adern auf. |
+| Z2 | Litze 0,75 mm² rot und schwarz | je ca. 2 m | Netzteil → Klemmen → Matrizen | Nicht dünner; **nicht** übers Breadboard |
+| Z3 | Dupont-Steckkabel (Stecker–Stecker und Stecker–Buchse) | ca. 10 | ESP32 ↔ Breadboard ↔ Matrix 1 | |
+| Z4 | JST-SM-Kabel 3-polig, passend zum **DIN**-Stecker von Matrix 1 | 1 | Signal vom Breadboard an Matrix 1 | Liegt Matrizen oft bei. Sonst die Dupont-Kabel in die Buchse des JST-Gegensteckers stecken. |
+| Z5 | USB-Kabel mit **Datenleitungen** (nicht nur zum Laden) | 1 | Programmieren des ESP32 | Stecker passend zum Board (Micro-USB oder USB-C) |
+| Z6 | Multimeter | 1 | Polarität und 5 V vor dem ersten Einschalten prüfen | sehr empfohlen |
+| Z7 | Träger für die Matrizen (Holzleiste, Alu-Profil, Hartfaserplatte ca. 100 × 10 cm) + doppelseitiges Klebeband / Kabelbinder | 1 | die drei Matrizen bündig nebeneinander befestigen | Matrizen sind biegsam – ohne Träger knicken die Lötstellen |
+| Z8 | Optional: Pegelwandler 74AHCT125 | 1 | falls die Daten mit 3,3 V nicht stabil ankommen (flackernde/falsche Pixel) | erst ohne testen |
+| Z9 | Optional: Diffusor (Rauchglas-Acryl, Transparentpapier) | 1 | schöneres, weicheres Schriftbild | |
+
+### 3.2 Anschlussliste (Punkt zu Punkt)
+
+**Wichtig:** Die Farben der Matrix-Kabel sind je nach Hersteller unterschiedlich (oft rot = 5 V, weiß oder grün = Daten, schwarz oder weiß = GND). **Immer die Beschriftung auf der Platine prüfen** (`5V`, `DIN`/`DOUT`, `GND`).
+
+| Nr. | Von | Nach | Leitung |
+|-----|-----|------|---------|
+| V1 | Netzteil **+5V** (Schraubklemme) | Klemme Z1 „5V“ | Litze rot 0,75 mm² |
+| V2 | Netzteil **GND / –** (Schraubklemme) | Klemme Z1 „GND“ | Litze schwarz 0,75 mm² |
+| V3 | Klemme „5V“ | Einspeisung **5V Matrix 1** (mittig) | Litze rot |
+| V4 | Klemme „5V“ | Einspeisung **5V Matrix 2** (mittig) | Litze rot |
+| V5 | Klemme „5V“ | Einspeisung **5V Matrix 3** (mittig) | Litze rot |
+| V6 | Klemme „GND“ | Einspeisung **GND Matrix 1** | Litze schwarz |
+| V7 | Klemme „GND“ | Einspeisung **GND Matrix 2** | Litze schwarz |
+| V8 | Klemme „GND“ | Einspeisung **GND Matrix 3** | Litze schwarz |
+| V9 | Elko **+** (langes Bein) | 5V an der Einspeisung von Matrix 1 | direkt anlöten oder mit in die Klemme |
+| V10 | Elko **–** (Streifen auf dem Gehäuse) | GND an der Einspeisung von Matrix 1 | **Polung beachten!** |
+| V11 | ESP32 **GPIO 21** | Breadboard, Widerstand 330 Ω (Anfang) | Dupont |
+| V12 | Widerstand 330 Ω (Ende) | **DIN** Matrix 1 (JST, Datenader) | Dupont / JST-Kabel |
+| V13 | ESP32 **GND** | Klemme „GND“ (bzw. GND-Ader des DIN-JST von Matrix 1) | Dupont / Litze – **gemeinsame Masse, Pflicht** |
+| V14 | ESP32 **VIN (5V)** | Klemme „5V“ | Dupont / Litze – **beim Programmieren über USB abziehen!** |
+| V15 | Matrix 1 **DOUT** (JST) | Matrix 2 **DIN** (JST) | JST-Stecker direkt verbinden |
+| V16 | Matrix 2 **DOUT** (JST) | Matrix 3 **DIN** (JST) | JST-Stecker direkt verbinden |
+| – | Matrix 3 **DOUT** | bleibt frei | |
+| – | 5V-Ader am DIN-JST von Matrix 1 | **nicht** mit dem ESP32 verbinden, isolieren | Matrix wird über die mittige Einspeisung versorgt |
+
+### 3.3 Aufbau Schritt für Schritt
+
+1. **Netzteil vom Stromnetz trennen.** Alle Arbeiten nur stromlos.
+2. Matrizen **gleich herum** auf den Träger legen: Bei allen dreien zeigt der Pfeil bzw. der DIN-Stecker zur selben Seite (empfohlen: DIN links, von vorne gesehen). Bündig aneinanderstoßen lassen und befestigen.
+3. Klemmen Z1 für 5V und GND setzen, Leitungen V1–V8 anschließen (Netzteil → Klemmen → mittige Einspeisungen).
+4. Elko an Matrix 1 anschließen (V9, V10) – **Minus-Streifen an GND**.
+5. **Phase 1 (eine Matrix):** zunächst nur Matrix 1 per V3/V6 anschließen, V15/V16 noch nicht stecken.
+6. ESP32 auf das Breadboard stecken, Widerstand setzen, V11–V13 verdrahten. **V14 (VIN) noch nicht** anschließen.
+7. **Prüfen mit dem Multimeter** (Netzteil eingeschaltet, ESP32 noch nicht angeschlossen): an der Einspeisung jeder Matrix ca. **5 V**, richtige Polung.
+8. ESP32 per USB an den Rechner, Testprogramm `Laufschrift_Test_2026_V1` hochladen (`NUM_MATRICES 1`).
+9. **Phase 3:** Netzteil aus, V15/V16 stecken, V4/V5/V7/V8 anschließen, im Programm `NUM_MATRICES 3`, erneut testen.
+10. Für den Dauerbetrieb ohne Rechner: USB abziehen, dann **V14 (VIN)** anschließen – der ESP32 läuft dann aus dem Netzteil.
+
 ---
 
 ## 4. Software
@@ -204,6 +270,7 @@ Alle Fragen sind geklärt.
 
 - [x] Verzeichnis angelegt
 - [x] Plan erstellt
+- [x] Hardware-Stückliste, Anschlussliste und Aufbauanleitung erstellt (Abschnitt 3.1–3.3)
 - [x] Phase 0 – alle Fragen F1–F10 geklärt (Tempo wird beim Testen ermittelt)
 - [ ] Phase 1 – eine Matrix aufgebaut
 - [ ] Phase 2 – Pixel-Test erfolgreich
