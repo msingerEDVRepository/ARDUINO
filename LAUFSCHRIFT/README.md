@@ -146,6 +146,16 @@ Offene Fragen beantworten, fehlendes Zubehör besorgen.
 3. Bibliotheken in der Arduino IDE installieren.
 
 ### Phase 2 – Testprogramm „Pixel-Test“ (`Laufschrift_Test_2026_V1`)
+
+**Programm:** [`Laufschrift_Test_2026_V1/Laufschrift_Test_2026_V1.ino`](Laufschrift_Test_2026_V1/Laufschrift_Test_2026_V1.ino) – benötigt nur die Bibliothek **FastLED**.
+
+Bedienung:
+- Arduino IDE: Board **„ESP32 Dev Module“**, Port wählen, hochladen. Seriellen Monitor mit **115200 Baud** öffnen – dort steht bei jedem Test, was zu sehen sein muss.
+- Daten-Pin **GPIO 21**, Helligkeit 30, Stromgrenze 2500 mA.
+- `NUM_MATRICES` oben im Programm: **1** für Phase 2, **3** für Phase 3.
+- Zeigt ein Test etwas anderes als erwartet, werden oben im Programm angepasst: `COLOR_ORDER` (Farben), `DATA_IN_LEFT` (LED 0 links/rechts), `FIRST_PIXEL_TOP` (LED 0 oben/unten), `SERPENTINE` (Zickzack ja/nein).
+
+Ablauf (Endlosschleife):
 1. Alle LEDs kurz in Rot, Grün, Blau (prüft Farbreihenfolge GRB und Funktion aller LEDs – bei sehr niedriger Helligkeit).
 2. Ein einzelnes Pixel läuft nacheinander über alle LEDs → zeigt, wo LED 0 sitzt und wie die Zickzack-Verdrahtung verläuft.
 3. Ergebnis wird hier im README dokumentiert (Mapping-Parameter).
