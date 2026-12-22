@@ -4,7 +4,7 @@ Laufschrift auf drei in Reihe geschalteten WS2812B-LED-Matrizen (je 8×32 Pixel)
 
 **Ziel (Version 1):** Der fest einprogrammierte Text
 `Dies ist ein erster Test einer Laufschrift . . . `
-läuft in **Rot** von **links nach rechts** über alle drei Matrizen und wiederholt sich danach endlos.
+läuft in **Rot** von **rechts nach links** (gut lesbar) über alle drei Matrizen und wiederholt sich danach endlos.
 
 ---
 
@@ -62,6 +62,24 @@ läuft in **Rot** von **links nach rechts** über alle drei Matrizen und wiederh
 - Die 8×32-Matrizen sind intern fast immer **spaltenweise im Zickzack („Serpentine“)** verdrahtet: Spalte 1 von oben nach unten, Spalte 2 von unten nach oben usw.
 - Dieses Mapping wird in Phase 2 mit einem Testprogramm **überprüft**, bevor die Laufschrift programmiert wird.
 
+### 2.6 GPIO-Belegung (ESP32-WROOM-32 DevKit)
+
+Alle Pins werden hier verbindlich festgelegt – auch die für spätere Erweiterungen, damit es beim Ausbau keine Konflikte gibt.
+
+| GPIO | Funktion | Ab Version | Bemerkung |
+|------|----------|-----------|-----------|
+| **GPIO 21** | **Datenleitung zu den LED-Matrizen (DIN Matrix 1)** | **V1** | über Widerstand 330 Ω; einheitlich mit den Wortuhren |
+| GPIO 2 | Status-LED (blaue LED auf dem DevKit) | später | z. B. Anzeige „WLAN verbunden“ |
+| GPIO 32 | Taster 1 (z. B. Helligkeit / Modus) | später | Taster gegen GND, interner Pull-up |
+| GPIO 33 | Taster 2 (z. B. Geschwindigkeit / nächster Text) | später | Taster gegen GND, interner Pull-up |
+| GPIO 34 | Lichtsensor (LDR) für automatische Helligkeit | später | nur Eingang, ADC1 – funktioniert auch bei aktivem WLAN |
+| GPIO 25 | I²C SDA (z. B. Echtzeituhr DS3231, Sensor BME280) | später | Standard-SDA wäre GPIO 21 – der ist aber schon für die LEDs belegt, daher umgelegt mit `Wire.begin(25, 26)` |
+| GPIO 26 | I²C SCL | später | siehe GPIO 25 |
+| 5V / VIN | Versorgung des ESP32 aus dem Netzteil | V1 | beim Programmieren über USB abklemmen |
+| GND | gemeinsame Masse mit Netzteil und Matrizen | V1 | Pflicht |
+
+**Nicht verwenden:** GPIO 6–11 (interner Flash-Speicher), GPIO 0, 2, 5, 12, 15 nur mit Vorsicht (Boot-Pins; GPIO 2 ist als Status-LED unkritisch), GPIO 34–39 haben keinen internen Pull-up und sind nur Eingänge.
+
 ---
 
 ## 3. Verdrahtung (Übersicht)
@@ -91,7 +109,7 @@ Anordnung der Matrizen (Blick von vorne):
    |           32 × 8             |           32 × 8             |           32 × 8             |
    +------------------------------+------------------------------+------------------------------+
    ^ Dateneingang                                                    Gesamt: 96 × 8 Pixel
-   Laufrichtung des Textes:  ------------------------------------------------------------->
+   Laufrichtung des Textes:  <-------------------------------------------------------------
 ```
 
 (Auf welcher Seite der Dateneingang (DIN) von Matrix 1 liegt, ergibt sich aus der Beschriftung der JST-Stecker – beides geht, es ändert nur eine Einstellung im Programm. Der Pixel-Test in Phase 2 bestätigt die Anordnung.)
@@ -102,16 +120,17 @@ Anordnung der Matrizen (Blick von vorne):
 
 | Punkt | Festlegung (Vorschlag) |
 |-------|------------------------|
-| Entwicklungsumgebung | Arduino IDE 2.x |
-| Board-Paket | „esp32“ von Espressif, Version 3.x |
-| LED-Bibliothek | **FastLED** (wie bei den Wortuhren) |
+| Entwicklungsumgebung | Arduino IDE, **aktuellste Version** (F9) |
+| Board-Paket | „esp32“ von Espressif, **aktuellste Version** (F9); Board-Auswahl: „ESP32 Dev Module“ |
+| Daten-Pin | **GPIO 21** (F4) |
+| LED-Bibliothek | **FastLED** (wie bei den Wortuhren); LED-Typ WS2812B, Farbreihenfolge GRB |
 | Matrix/Text | **FastLED NeoMatrix** (Marc Merlin) + **Adafruit GFX Library** – übernimmt das Pixel-Mapping über mehrere Matrizen und bringt eine fertige 5×7-Schrift mit Scroll-Unterstützung mit |
 | Schrift | Standard-Schrift von Adafruit GFX (5×7 Pixel + 1 Pixel Abstand – passt genau auf 8 Zeilen) |
 | Farbe | Rot (255, 0, 0) |
 | Helligkeit | 30 von 255 (Startwert) |
 | Stromgrenze | 5 V / 2500 mA (per Software) |
-| Laufrichtung | **von links nach rechts** (F3) |
-| Scroll-Geschwindigkeit | ca. 40 ms pro Pixel-Schritt (Startwert, anpassbar) |
+| Laufrichtung | **von rechts nach links** (F3, geändert für bessere Lesbarkeit) |
+| Scroll-Geschwindigkeit | Startwert 40 ms pro Pixel-Schritt – **wird beim Testen ausprobiert** (F8) |
 | Ordner-/Dateiname | `LAUFSCHRIFT/Laufschrift_2026_V1/Laufschrift_2026_V1.ino` (analog zu den Wortuhren) |
 
 ---
@@ -136,7 +155,7 @@ Offene Fragen beantworten, fehlendes Zubehör besorgen.
 2. Pixel-Test für alle 768 LEDs wiederholen → prüft, dass die Kette und die Anordnung (96×8) stimmen.
 
 ### Phase 4 – Laufschrift (`Laufschrift_2026_V1`)
-1. Text „Dies ist ein erster Test einer Laufschrift . . . “ in Rot, von links nach rechts, Endlosschleife.
+1. Text „Dies ist ein erster Test einer Laufschrift . . . “ in Rot, von rechts nach links, Endlosschleife.
 2. Helligkeit, Geschwindigkeit und Stromgrenze als Konstanten oben im Programm, damit sie leicht anzupassen sind.
 3. Test, Feinabstimmung, Ergebnis ins Repository übernehmen (Commit/Push).
 
@@ -156,21 +175,18 @@ Offene Fragen beantworten, fehlendes Zubehör besorgen.
 |-----|-------|---------|
 | **F1** | Welches ESP32-Board genau? | **ESP32-WROOM-32** DevKit. |
 | **F2** | Matrizen nebeneinander (eine Zeile, 96×8 Pixel)? | **Ja**, nebeneinander. |
-| **F3** | Anschlüsse der Matrizen / Laufrichtung | JST-Verbindungsstecker sind **links und rechts** vorhanden, die Stromversorgung sitzt **mittig**. Die Schrift soll **von links nach rechts** laufen. |
+| **F3** | Anschlüsse der Matrizen / Laufrichtung | JST-Verbindungsstecker sind **links und rechts** vorhanden, die Stromversorgung sitzt **mittig**. Laufrichtung: zuerst „links nach rechts“ gewünscht, dann **geändert auf rechts nach links**, damit der Text normal lesbar ist. |
 | **F5** | Widerstand, Elko, Pegelwandler vorhanden? | **Widerstand 330 Ω** und **Elko 1000 µF** sind vorhanden. Kein Pegelwandler – es wird zunächst ohne getestet. |
 | **F6** | Anschluss des Netzteils? | **Schraubklemmen**. |
+| **F4** | Daten-Pin GPIO 21 in Ordnung? | **Ja**, GPIO 21. |
+| **F7** | Startwert Helligkeit? | **30** (von 255). |
+| **F9** | Arduino IDE und ESP32-Board-Paket? | Beides in der **aktuellsten Version** installiert. |
+| **F10** | Später WLAN-Weboberfläche und Umlaute? | Den Vorschlägen wird gefolgt: Code wird von Anfang an so gegliedert (z. B. eigene Datei `LED_LAUFSCHRIFT.h`), dass das später leicht ergänzt werden kann. GPIOs für Erweiterungen siehe Abschnitt 2.6. |
+| **F8** | Scroll-Geschwindigkeit? | **Wird ausprobiert.** Startwert 40 ms pro Pixel-Schritt; als Konstante `SCROLL_DELAY_MS` oben im Programm, damit sie leicht geändert werden kann. Text läuft komplett heraus, dann kurze Lücke und Neustart. |
 
-> **Hinweis zur Laufrichtung (F3):** Läuft der Text von links nach rechts, erscheint am linken Rand zuerst das **Ende** des Textes; man liest also die Buchstaben in umgekehrter Reihenfolge des Erscheinens. Der Text bleibt lesbar, ist aber ungewohnter als die übliche Richtung (von rechts nach links). Die Richtung wird im Programm als Konstante angelegt und kann mit einer Änderung umgestellt werden.
+> **Hinweis zur Laufrichtung (F3):** Der Text läuft von rechts nach links: Er kommt am rechten Rand herein, der Anfang des Satzes erscheint zuerst. So liest er sich ganz normal. Die Richtung wird im Programm trotzdem als Konstante angelegt und kann bei Bedarf umgestellt werden.
 
-### Noch offen (Vorschlag gilt, solange nichts anderes gesagt wird)
-
-| Nr. | Frage | Vorschlag |
-|-----|-------|-----------|
-| **F4** | Daten-Pin **GPIO 21** in Ordnung? | GPIO 21, einheitlich mit den Wortuhren. |
-| **F7** | Startwert Helligkeit 30 (von 255)? Betrieb innen / hinter Diffusor? | Helligkeit 30. |
-| **F8** | Scroll-Geschwindigkeit; Text komplett herauslaufen lassen und neu beginnen? | 40 ms pro Schritt; Text läuft komplett heraus, dann kurze Lücke und Neustart. |
-| **F9** | Arduino IDE 2.x und ESP32-Board-Paket installiert? Welche Version? | ESP32-Paket 3.x (wie bei den Wortuhren). |
-| **F10** | Später WLAN-Weboberfläche und Umlaute? | Code wird von Anfang an so gegliedert (z. B. eigene Datei `LED_LAUFSCHRIFT.h`), dass das später leicht ergänzt werden kann. |
+Alle Fragen sind geklärt.
 
 ---
 
@@ -178,7 +194,7 @@ Offene Fragen beantworten, fehlendes Zubehör besorgen.
 
 - [x] Verzeichnis angelegt
 - [x] Plan erstellt
-- [x] Phase 0 – wesentliche Fragen geklärt (F1, F2, F3, F5, F6); F4, F7–F10 mit Vorschlagswerten
+- [x] Phase 0 – alle Fragen F1–F10 geklärt (Tempo wird beim Testen ermittelt)
 - [ ] Phase 1 – eine Matrix aufgebaut
 - [ ] Phase 2 – Pixel-Test erfolgreich
 - [ ] Phase 3 – drei Matrizen verkettet
