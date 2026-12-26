@@ -16,7 +16,7 @@
 //
 //  Hardware:
 //    ESP32-WROOM-32 DevKit (Board in der Arduino IDE: "ESP32 Dev Module")
-//    GPIO 21 --[330 Ohm]--> DIN Matrix 1 ; DOUT Matrix 1 -> DIN Matrix 2 -> ...
+//    GPIO 26 --[330 Ohm]--> DIN Matrix 1 ; DOUT Matrix 1 -> DIN Matrix 2 -> ...
 //    Netzteil 5V/3A, gemeinsame Masse (GND) von Netzteil, Matrizen und ESP32
 //
 //  Bibliothek: "FastLED" (Daniel Garcia) - aktuelle Version ueber den Bibliotheksverwalter
@@ -26,7 +26,7 @@
 #include <FastLED.h>
 
 // ------------------------------ Einstellungen ----------------------------------------
-#define DATA_PIN            21          // GPIO 21 = Datenleitung zu DIN Matrix 1
+#define DATA_PIN            26          // GPIO 26 = Datenleitung zu DIN Matrix 1
 #define LED_TYPE            WS2812B
 #define COLOR_ORDER         GRB         // falls Test 1 falsche Farben zeigt: RGB probieren
 
@@ -39,8 +39,10 @@
 #define MAX_POWER_MILLIAMPS 2500        // Netzteil 3 A, Rest als Reserve fuer den ESP32
 
 // Mapping-Annahmen (werden mit Test 2/3 ueberprueft und ggf. hier angepasst):
-#define DATA_IN_LEFT        true        // true: Dateneingang (LED 0) liegt LINKS  (von vorne gesehen)
-#define FIRST_PIXEL_TOP     true        // true: LED 0 liegt OBEN, false: UNTEN
+#define DATA_IN_LEFT        false       // true: Dateneingang (LED 0) liegt LINKS  (von vorne gesehen)
+                                        // Test 26.12.2026: LED 0 liegt RECHTS -> false
+#define FIRST_PIXEL_TOP     false       // true: LED 0 liegt OBEN, false: UNTEN
+                                        // Test 26.12.2026: LED 0 liegt UNTEN -> false
 #define SERPENTINE          true        // true: Spalten im Zickzack (oben->unten, unten->oben, ...)
 
 // Geschwindigkeit der Tests

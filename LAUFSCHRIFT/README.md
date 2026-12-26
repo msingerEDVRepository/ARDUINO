@@ -52,7 +52,7 @@ läuft in **Rot** von **rechts nach links** (gut lesbar) über alle drei Matrize
 
 ### 2.4 Datenleitung
 
-- Daten-Pin: **GPIO 21** (wie bei allen Wortuhren – einheitlich für alle Projekte).
+- Daten-Pin: **GPIO 26** (am 26.12.2026 von GPIO 21 auf GPIO 26 geändert).
 - Die drei Matrizen werden hintereinander geschaltet: ESP32 → DIN Matrix 1 → DOUT Matrix 1 → DIN Matrix 2 → DOUT Matrix 2 → DIN Matrix 3.
 - Die Matrizen haben links und rechts JST-Stecker (F3). Welcher davon DIN (Eingang) und welcher DOUT (Ausgang) ist, steht auf der Platine bzw. zeigt ein Pfeil – **vor dem Anschließen prüfen**. Der Ausgang (DOUT) einer Matrix wird mit dem Eingang (DIN) der nächsten verbunden.
 - Datenleitung vom ESP32 zur ersten Matrix möglichst kurz halten (< 50 cm).
@@ -60,7 +60,9 @@ läuft in **Rot** von **rechts nach links** (gut lesbar) über alle drei Matrize
 ### 2.5 Pixel-Anordnung (Mapping)
 
 - Die 8×32-Matrizen sind intern fast immer **spaltenweise im Zickzack („Serpentine“)** verdrahtet: Spalte 1 von oben nach unten, Spalte 2 von unten nach oben usw.
-- Dieses Mapping wird in Phase 2 mit einem Testprogramm **überprüft**, bevor die Laufschrift programmiert wird.
+- **Ergebnis Pixel-Test (26.12.2026, Matrix 1):** LED 0 liegt **unten rechts** (von vorne gesehen). Die Spalten sind im Zickzack verdrahtet und beginnen unten (rauf, runter, rauf …), die Kette läuft von rechts nach links. Die Matrix ist also gegenüber der Annahme um 180° gedreht.
+- Einstellungen im Programm: `DATA_IN_LEFT false`, `FIRST_PIXEL_TOP false`, `SERPENTINE true`, `COLOR_ORDER GRB` (Farbtest erfolgreich).
+- Folge für drei Matrizen: Der Dateneingang liegt **rechts**. **Matrix 1 sitzt rechts**, Matrix 2 in der Mitte, Matrix 3 links (von vorne gesehen).
 
 ### 2.6 GPIO-Belegung (ESP32-WROOM-32 DevKit)
 
@@ -68,13 +70,13 @@ Alle Pins werden hier verbindlich festgelegt – auch die für spätere Erweiter
 
 | GPIO | Funktion | Ab Version | Bemerkung |
 |------|----------|-----------|-----------|
-| **GPIO 21** | **Datenleitung zu den LED-Matrizen (DIN Matrix 1)** | **V1** | über Widerstand 330 Ω; einheitlich mit den Wortuhren |
+| **GPIO 26** | **Datenleitung zu den LED-Matrizen (DIN Matrix 1)** | **V1** | über Widerstand 330 Ω (geändert von GPIO 21) |
 | GPIO 2 | Status-LED (blaue LED auf dem DevKit) | später | z. B. Anzeige „WLAN verbunden“ |
 | GPIO 32 | Taster 1 (z. B. Helligkeit / Modus) | später | Taster gegen GND, interner Pull-up |
 | GPIO 33 | Taster 2 (z. B. Geschwindigkeit / nächster Text) | später | Taster gegen GND, interner Pull-up |
 | GPIO 34 | Lichtsensor (LDR) für automatische Helligkeit | später | nur Eingang, ADC1 – funktioniert auch bei aktivem WLAN |
-| GPIO 25 | I²C SDA (z. B. Echtzeituhr DS3231, Sensor BME280) | später | Standard-SDA wäre GPIO 21 – der ist aber schon für die LEDs belegt, daher umgelegt mit `Wire.begin(25, 26)` |
-| GPIO 26 | I²C SCL | später | siehe GPIO 25 |
+| GPIO 21 | I²C SDA (z. B. Echtzeituhr DS3231, Sensor BME280) | später | Standard-Pin, da GPIO 21 nicht mehr für die LEDs gebraucht wird |
+| GPIO 22 | I²C SCL | später | Standard-Pin |
 | 5V / VIN | Versorgung des ESP32 aus dem Netzteil | V1 | beim Programmieren über USB abklemmen |
 | GND | gemeinsame Masse mit Netzteil und Matrizen | V1 | Pflicht |
 
@@ -96,7 +98,7 @@ Alle Pins werden hier verbindlich festgelegt – auch die für spätere Erweiter
                 |
                 +--- VIN/5V ESP32 (beim Programmieren über USB abklemmen!)
 
-   ESP32 GPIO 21 ---[330Ω]---> DIN Matrix 1   DOUT ---> DIN Matrix 2   DOUT ---> DIN Matrix 3
+   ESP32 GPIO 26 ---[330Ω]---> DIN Matrix 1   DOUT ---> DIN Matrix 2   DOUT ---> DIN Matrix 3
    ESP32 GND ------------------- GND (gemeinsame Masse mit Netzteil + Matrizen)
 
    Elko 1000µF: + an 5V, – an GND, direkt am Einspeisepunkt von Matrix 1
@@ -105,14 +107,15 @@ Alle Pins werden hier verbindlich festgelegt – auch die für spätere Erweiter
 Anordnung der Matrizen (Blick von vorne):
 
 ```
-   +---------- Matrix 1 ----------+---------- Matrix 2 ----------+---------- Matrix 3 ----------+
+   +---------- Matrix 3 ----------+---------- Matrix 2 ----------+---------- Matrix 1 ----------+
    |           32 × 8             |           32 × 8             |           32 × 8             |
    +------------------------------+------------------------------+------------------------------+
-   ^ Dateneingang                                                    Gesamt: 96 × 8 Pixel
+   Gesamt: 96 × 8 Pixel                                               Dateneingang (LED 0 unten) ^
+   Datenfluss:  DOUT M2 ---> DIN M3        DOUT M1 ---> DIN M2        DIN M1 <--- GPIO 26
    Laufrichtung des Textes:  <-------------------------------------------------------------
 ```
 
-(Auf welcher Seite der Dateneingang (DIN) von Matrix 1 liegt, ergibt sich aus der Beschriftung der JST-Stecker – beides geht, es ändert nur eine Einstellung im Programm. Der Pixel-Test in Phase 2 bestätigt die Anordnung.)
+(Laut Pixel-Test liegt der Dateneingang (DIN) **rechts**; siehe Abschnitt 2.5.)
 
 ### 3.1 Stückliste (komplett)
 
@@ -120,10 +123,10 @@ Anordnung der Matrizen (Blick von vorne):
 
 | Nr. | Teil | Anzahl | Verwendung |
 |-----|------|--------|------------|
-| H1 | ESP32-WROOM-32 DevKit | 1 | Steuerung, Daten an **GPIO 21** |
+| H1 | ESP32-WROOM-32 DevKit | 1 | Steuerung, Daten an **GPIO 26** |
 | H2 | WS2812B-Matrix 8×32 (JST links + rechts, Einspeisekabel mittig) | 3 | Anzeige 96×8 |
 | H3 | Netzteil 5 V / 3 A mit Schraubklemmen | 1 | Versorgung |
-| H4 | Widerstand 330 Ω | 1 | Datenleitung GPIO 21 → DIN Matrix 1 |
+| H4 | Widerstand 330 Ω | 1 | Datenleitung GPIO 26 → DIN Matrix 1 |
 | H5 | Elko 1000 µF (≥ 6,3 V) | 1 | an 5 V/GND am Einspeisepunkt |
 | H6 | Breadboard | 1 | nur für ESP32, Widerstand und Signalleitung |
 | H7 | Kabel | – | siehe unten |
@@ -158,7 +161,7 @@ Anordnung der Matrizen (Blick von vorne):
 | V8 | Klemme „GND“ | Einspeisung **GND Matrix 3** | Litze schwarz |
 | V9 | Elko **+** (langes Bein) | 5V an der Einspeisung von Matrix 1 | direkt anlöten oder mit in die Klemme |
 | V10 | Elko **–** (Streifen auf dem Gehäuse) | GND an der Einspeisung von Matrix 1 | **Polung beachten!** |
-| V11 | ESP32 **GPIO 21** | Breadboard, Widerstand 330 Ω (Anfang) | Dupont |
+| V11 | ESP32 **GPIO 26** | Breadboard, Widerstand 330 Ω (Anfang) | Dupont |
 | V12 | Widerstand 330 Ω (Ende) | **DIN** Matrix 1 (JST, Datenader) | Dupont / JST-Kabel |
 | V13 | ESP32 **GND** | Klemme „GND“ (bzw. GND-Ader des DIN-JST von Matrix 1) | Dupont / Litze – **gemeinsame Masse, Pflicht** |
 | V14 | ESP32 **VIN (5V)** | Klemme „5V“ | Dupont / Litze – **beim Programmieren über USB abziehen!** |
@@ -170,7 +173,7 @@ Anordnung der Matrizen (Blick von vorne):
 ### 3.3 Aufbau Schritt für Schritt
 
 1. **Netzteil vom Stromnetz trennen.** Alle Arbeiten nur stromlos.
-2. Matrizen **gleich herum** auf den Träger legen: Bei allen dreien zeigt der Pfeil bzw. der DIN-Stecker zur selben Seite (empfohlen: DIN links, von vorne gesehen). Bündig aneinanderstoßen lassen und befestigen.
+2. Matrizen **gleich herum** auf den Träger legen: Bei allen dreien zeigt der Pfeil bzw. der DIN-Stecker zur selben Seite (laut Pixel-Test: **DIN rechts**, von vorne gesehen; Matrix 1 ganz rechts). Bündig aneinanderstoßen lassen und befestigen.
 3. Klemmen Z1 für 5V und GND setzen, Leitungen V1–V8 anschließen (Netzteil → Klemmen → mittige Einspeisungen).
 4. Elko an Matrix 1 anschließen (V9, V10) – **Minus-Streifen an GND**.
 5. **Phase 1 (eine Matrix):** zunächst nur Matrix 1 per V3/V6 anschließen, V15/V16 noch nicht stecken.
@@ -188,7 +191,7 @@ Anordnung der Matrizen (Blick von vorne):
 |-------|------------------------|
 | Entwicklungsumgebung | Arduino IDE, **aktuellste Version** (F9) |
 | Board-Paket | „esp32“ von Espressif, **aktuellste Version** (F9); Board-Auswahl: „ESP32 Dev Module“ |
-| Daten-Pin | **GPIO 21** (F4) |
+| Daten-Pin | **GPIO 26** (F4, geändert von GPIO 21) |
 | LED-Bibliothek | **FastLED** (wie bei den Wortuhren); LED-Typ WS2812B, Farbreihenfolge GRB |
 | Matrix/Text | **FastLED NeoMatrix** (Marc Merlin) + **Adafruit GFX Library** – übernimmt das Pixel-Mapping über mehrere Matrizen und bringt eine fertige 5×7-Schrift mit Scroll-Unterstützung mit |
 | Schrift | Standard-Schrift von Adafruit GFX (5×7 Pixel + 1 Pixel Abstand – passt genau auf 8 Zeilen) |
@@ -207,7 +210,7 @@ Anordnung der Matrizen (Blick von vorne):
 Offene Fragen beantworten, fehlendes Zubehör besorgen.
 
 ### Phase 1 – Aufbau einer einzelnen Matrix
-1. **Nur Matrix 1** anschließen (5V, GND, DIN über 330 Ω an GPIO 21).
+1. **Nur Matrix 1** anschließen (5V, GND, DIN über 330 Ω an GPIO 26).
 2. ESP32 per USB am Rechner, Matrix am Netzteil, GND gemeinsam.
 3. Bibliotheken in der Arduino IDE installieren.
 
@@ -217,7 +220,7 @@ Offene Fragen beantworten, fehlendes Zubehör besorgen.
 
 Bedienung:
 - Arduino IDE: Board **„ESP32 Dev Module“**, Port wählen, hochladen. Seriellen Monitor mit **115200 Baud** öffnen – dort steht bei jedem Test, was zu sehen sein muss.
-- Daten-Pin **GPIO 21**, Helligkeit 30, Stromgrenze 2500 mA.
+- Daten-Pin **GPIO 26**, Helligkeit 30, Stromgrenze 2500 mA.
 - `NUM_MATRICES` oben im Programm: **1** für Phase 2, **3** für Phase 3.
 - Zeigt ein Test etwas anderes als erwartet, werden oben im Programm angepasst: `COLOR_ORDER` (Farben), `DATA_IN_LEFT` (LED 0 links/rechts), `FIRST_PIXEL_TOP` (LED 0 oben/unten), `SERPENTINE` (Zickzack ja/nein).
 
@@ -225,6 +228,18 @@ Ablauf (Endlosschleife):
 1. Alle LEDs kurz in Rot, Grün, Blau (prüft Farbreihenfolge GRB und Funktion aller LEDs – bei sehr niedriger Helligkeit).
 2. Ein einzelnes Pixel läuft nacheinander über alle LEDs → zeigt, wo LED 0 sitzt und wie die Zickzack-Verdrahtung verläuft.
 3. Ergebnis wird hier im README dokumentiert (Mapping-Parameter).
+
+**Testergebnis 26.12.2026 (eine Matrix, Einstellungen vorher: DIN links, LED 0 oben):**
+
+| Test | Beobachtung | Folgerung |
+|------|-------------|-----------|
+| 1 Farbtest | erfolgreich | `COLOR_ORDER GRB` stimmt |
+| 2 LED 0 / Reihenfolge | LED 0 unten rechts; Pixel läuft rauf, runter, rauf … | Zickzack spaltenweise, Beginn unten rechts |
+| 3a Ecken | weißes „L“ unten rechts, oben rechts grün, oben links blau, unten links rot | Bild um 180° gedreht |
+| 3b senkrechter Balken | läuft von rechts nach links | x gespiegelt → `DATA_IN_LEFT false` |
+| 3c waagrechter Balken | läuft von unten nach oben | y gespiegelt → `FIRST_PIXEL_TOP false` |
+
+Korrektur im Programm übernommen; Kontrolltest mit den neuen Einstellungen steht noch aus.
 
 ### Phase 3 – Alle drei Matrizen
 1. Matrix 2 und 3 anhängen, jede mit eigener Stromeinspeisung.
@@ -254,7 +269,7 @@ Ablauf (Endlosschleife):
 | **F3** | Anschlüsse der Matrizen / Laufrichtung | JST-Verbindungsstecker sind **links und rechts** vorhanden, die Stromversorgung sitzt **mittig**. Laufrichtung: zuerst „links nach rechts“ gewünscht, dann **geändert auf rechts nach links**, damit der Text normal lesbar ist. |
 | **F5** | Widerstand, Elko, Pegelwandler vorhanden? | **Widerstand 330 Ω** und **Elko 1000 µF** sind vorhanden. Kein Pegelwandler – es wird zunächst ohne getestet. |
 | **F6** | Anschluss des Netzteils? | **Schraubklemmen**. |
-| **F4** | Daten-Pin GPIO 21 in Ordnung? | **Ja**, GPIO 21. |
+| **F4** | Daten-Pin? | Zuerst GPIO 21, am 26.12.2026 **geändert auf GPIO 26**. |
 | **F7** | Startwert Helligkeit? | **30** (von 255). |
 | **F9** | Arduino IDE und ESP32-Board-Paket? | Beides in der **aktuellsten Version** installiert. |
 | **F10** | Später WLAN-Weboberfläche und Umlaute? | Den Vorschlägen wird gefolgt: Code wird von Anfang an so gegliedert (z. B. eigene Datei `LED_LAUFSCHRIFT.h`), dass das später leicht ergänzt werden kann. GPIOs für Erweiterungen siehe Abschnitt 2.6. |
