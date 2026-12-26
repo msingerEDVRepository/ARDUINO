@@ -193,14 +193,14 @@ Anordnung der Matrizen (Blick von vorne):
 | Board-Paket | „esp32“ von Espressif, **aktuellste Version** (F9); Board-Auswahl: „ESP32 Dev Module“ |
 | Daten-Pin | **GPIO 26** (F4, geändert von GPIO 21) |
 | LED-Bibliothek | **FastLED** (wie bei den Wortuhren); LED-Typ WS2812B, Farbreihenfolge GRB |
-| Matrix/Text | **FastLED NeoMatrix** (Marc Merlin) + **Adafruit GFX Library** – übernimmt das Pixel-Mapping über mehrere Matrizen und bringt eine fertige 5×7-Schrift mit Scroll-Unterstützung mit |
+| Matrix/Text | **Adafruit GFX Library** – bringt die fertige 5×7-Schrift mit. Die Verbindung zu FastLED und das Pixel-Mapping übernimmt eine eigene kleine Klasse `LedMatrix` in `LED_LAUFSCHRIFT.h` (keine weitere Bibliothek nötig) |
 | Schrift | Standard-Schrift von Adafruit GFX (5×7 Pixel + 1 Pixel Abstand – passt genau auf 8 Zeilen) |
 | Farbe | Rot (255, 0, 0) |
 | Helligkeit | 30 von 255 (Startwert) |
 | Stromgrenze | 5 V / 2500 mA (per Software) |
 | Laufrichtung | **von rechts nach links** (F3, geändert für bessere Lesbarkeit) |
 | Scroll-Geschwindigkeit | Startwert 40 ms pro Pixel-Schritt – **wird beim Testen ausprobiert** (F8) |
-| Ordner-/Dateiname | `LAUFSCHRIFT/Laufschrift_2026_V1/Laufschrift_2026_V1.ino` (analog zu den Wortuhren) |
+| Ordner-/Dateiname | `LAUFSCHRIFT/Laufschrift_2026_V1/Laufschrift_2026_V1.ino` + `LED_LAUFSCHRIFT.h` (analog zu den Wortuhren) |
 
 ---
 
@@ -239,7 +239,7 @@ Ablauf (Endlosschleife):
 | 3b senkrechter Balken | läuft von rechts nach links | x gespiegelt → `DATA_IN_LEFT false` |
 | 3c waagrechter Balken | läuft von unten nach oben | y gespiegelt → `FIRST_PIXEL_TOP false` |
 
-Korrektur im Programm übernommen; Kontrolltest mit den neuen Einstellungen steht noch aus.
+Korrektur im Programm übernommen. **Kontrolltest mit den neuen Einstellungen erfolgreich** – alle Testbilder wie erwartet.
 
 ### Phase 3 – Alle drei Matrizen
 1. Matrix 2 und 3 anhängen, jede mit eigener Stromeinspeisung.
@@ -249,6 +249,30 @@ Korrektur im Programm übernommen; Kontrolltest mit den neuen Einstellungen steh
 1. Text „Dies ist ein erster Test einer Laufschrift . . . “ in Rot, von rechts nach links, Endlosschleife.
 2. Helligkeit, Geschwindigkeit und Stromgrenze als Konstanten oben im Programm, damit sie leicht anzupassen sind.
 3. Test, Feinabstimmung, Ergebnis ins Repository übernehmen (Commit/Push).
+
+**Programm:** [`Laufschrift_2026_V1/`](Laufschrift_2026_V1/)
+
+| Datei | Inhalt |
+|-------|--------|
+| `Laufschrift_2026_V1.ino` | alle Einstellungen (Pin, Matrizen, Helligkeit, Text, Farbe, Tempo) + `setup()`/`loop()` |
+| `LED_LAUFSCHRIFT.h` | Pixel-Mapping, Klasse `LedMatrix` (Adafruit GFX → FastLED), Laufschrift-Logik |
+
+Bibliotheken: **FastLED** und **Adafruit GFX Library** (beide über den Bibliotheksverwalter).
+
+Einstellungen oben in der `.ino`:
+
+| Konstante | Wert | Bedeutung |
+|-----------|------|-----------|
+| `DATA_PIN` | 26 | **GPIO 26** – Datenleitung zu DIN Matrix 1 |
+| `NUM_MATRICES` | 1 | zunächst eine Matrix; nach dem Anschluss der anderen beiden auf **3** setzen |
+| `BRIGHTNESS` | 30 | Helligkeit 0–255 |
+| `LAUFTEXT` | „Dies ist ein erster Test einer Laufschrift . . . “ | angezeigter Text |
+| `TEXT_R/G/B` | 255 / 0 / 0 | Farbe Rot |
+| `SCROLL_DELAY_MS` | 40 | ms pro Pixel-Schritt – **kleiner = schneller**, ausprobieren (F8) |
+| `SCROLL_GAP_MS` | 500 | Pause, nachdem der Text ganz herausgelaufen ist |
+| `SCROLL_RIGHT_TO_LEFT` | true | Laufrichtung von rechts nach links |
+
+Die Laufschrift arbeitet ohne `delay()` (nicht blockierend), damit später WLAN und Weboberfläche nebenher laufen können. Der Serielle Monitor (115200 Baud) zeigt Einstellungen, Textbreite und jeden beendeten Durchlauf.
 
 ### Spätere Ausbaustufen (nur als Ausblick, nicht Teil von V1)
 - Text, Farbe, Geschwindigkeit und Helligkeit über eine **WLAN-Weboberfläche** einstellen (wie bei den Wortuhren, gespeichert mit `Preferences`).
@@ -288,6 +312,6 @@ Alle Fragen sind geklärt.
 - [x] Hardware-Stückliste, Anschlussliste und Aufbauanleitung erstellt (Abschnitt 3.1–3.3)
 - [x] Phase 0 – alle Fragen F1–F10 geklärt (Tempo wird beim Testen ermittelt)
 - [ ] Phase 1 – eine Matrix aufgebaut
-- [ ] Phase 2 – Pixel-Test erfolgreich
+- [x] Phase 2 – Pixel-Test erfolgreich (Mapping korrigiert, Kontrolltest OK)
 - [ ] Phase 3 – drei Matrizen verkettet
-- [ ] Phase 4 – Laufschrift V1 läuft
+- [ ] Phase 4 – Laufschrift V1 läuft (Programm erstellt, Test mit 1 Matrix steht aus)
