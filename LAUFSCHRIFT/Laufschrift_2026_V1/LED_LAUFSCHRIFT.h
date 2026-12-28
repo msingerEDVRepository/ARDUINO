@@ -59,11 +59,36 @@ private:
 LedMatrix matrix;
 
 // -------------------------------------------------------------------------------------
+// Startkontrolle: zeigt "M1", "M2", "M3" mittig auf der jeweiligen Matrix.
+// Matrix 1 ist die mit dem Dateneingang (bei DATA_IN_LEFT false: ganz rechts).
+// -------------------------------------------------------------------------------------
+void showMatrixNumbers(uint16_t durationMs) {
+  if (durationMs == 0) return;
+  matrix.fillScreen(0);
+  matrix.setTextColor(LedMatrix::rgb(255, 0, 0));
+  for (uint8_t m = 0; m < NUM_MATRICES; m++) {
+    int16_t x0 = DATA_IN_LEFT ? m * MATRIX_WIDTH : TOTAL_WIDTH - (m + 1) * MATRIX_WIDTH;
+    matrix.setCursor(x0 + (MATRIX_WIDTH - 12) / 2, 0);    // "Mx" ist 2 Zeichen = 12 Pixel breit
+    matrix.print('M');
+    matrix.print(m + 1);
+  }
+  FastLED.show();
+  Serial.printf("Startkontrolle: M1 ... M%u fuer %u ms\n", NUM_MATRICES, durationMs);
+  delay(durationMs);
+  matrix.fillScreen(0);
+  FastLED.show();
+}
+
+// -------------------------------------------------------------------------------------
 // Laufschrift
 // -------------------------------------------------------------------------------------
+#define MAX_COLORS 8              // hoechstens so viele Farben im Farbwechsel
+
 struct Laufschrift {
   String   text;
-  uint16_t color      = 0;
+  uint16_t colors[MAX_COLORS];   // Farben, die nacheinander je Durchlauf verwendet werden
+  uint8_t  numColors  = 1;
+  uint8_t  colorIndex = 0;       // aktuelle Farbe
   uint16_t stepMs     = 40;      // ms pro Pixel-Schritt
   uint16_t gapMs      = 0;       // Pause, nachdem der Text komplett herausgelaufen ist
   bool     rightToLeft = true;   // true: Text kommt rechts herein und laeuft nach links
@@ -74,8 +99,12 @@ struct Laufschrift {
   uint32_t pauseUntil = 0;
   uint32_t rounds     = 0;
 
-  void begin(const String &t, uint16_t c, uint16_t step, uint16_t gap, bool r2l) {
-    text = t; color = c; stepMs = step; gapMs = gap; rightToLeft = r2l;
+  // cols: Liste der Farben (RGB565), n: Anzahl - die Farbe wechselt nach jedem Durchlauf
+  void begin(const String &t, const uint16_t *cols, uint8_t n, uint16_t step, uint16_t gap, bool r2l) {
+    text = t; stepMs = step; gapMs = gap; rightToLeft = r2l;
+    numColors = constrain(n, 1, MAX_COLORS);
+    for (uint8_t i = 0; i < numColors; i++) colors[i] = cols[i];
+    colorIndex = 0;
     int16_t x1, y1; uint16_t w, h;
     matrix.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
     textWidth = w;
@@ -93,7 +122,7 @@ struct Laufschrift {
     lastStep = now;
 
     matrix.fillScreen(0);
-    matrix.setTextColor(color);
+    matrix.setTextColor(colors[colorIndex]);
     matrix.setCursor(posX, 0);         // 5x7-Schrift, Zeile 0..6 (Unterlaengen in Zeile 7)
     matrix.print(text);
     FastLED.show();
@@ -102,7 +131,9 @@ struct Laufschrift {
     bool finished = rightToLeft ? (posX < -textWidth) : (posX > TOTAL_WIDTH);
     if (finished) {
       rounds++;
-      Serial.printf("Durchlauf %lu beendet\n", (unsigned long)rounds);
+      colorIndex = (colorIndex + 1) % numColors;        // naechster Durchlauf in der naechsten Farbe
+      Serial.printf("Durchlauf %lu beendet, naechste Farbe: %u von %u\n",
+                    (unsigned long)rounds, colorIndex + 1, numColors);
       restart();
       pauseUntil = now + gapMs;
     }

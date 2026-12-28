@@ -1,8 +1,11 @@
 // =====================================================================================
 //  Laufschrift_2026_V1  -  Laufschrift auf WS2812B-Matrizen (je 8x32 Pixel)
 // =====================================================================================
-//  Version 1: fest einprogrammierter Text in ROT, laeuft von rechts nach links,
-//             Endlosschleife. Zunaechst mit 1 Matrix (spaeter NUM_MATRICES = 3).
+//  Version 1: fest einprogrammierter Text, laeuft von rechts nach links,
+//             Farbe wechselt je Durchlauf: ROT -> GRUEN -> BLAU -> wieder ROT ...,
+//             Endlosschleife, ueber alle 3 Matrizen (96 x 8 Pixel).
+//             Beim Start wird 3 s lang "M1", "M2", "M3" auf den Matrizen angezeigt
+//             (Kontrolle von Reihenfolge und Verkettung).
 //
 //  Hardware:
 //    ESP32-WROOM-32 DevKit (Board in der Arduino IDE: "ESP32 Dev Module")
@@ -25,7 +28,7 @@
 #define LED_TYPE            WS2812B
 #define COLOR_ORDER         GRB         // im Pixel-Test bestaetigt
 
-#define NUM_MATRICES        1           // jetzt 1; nach Anschluss der anderen beiden: 3
+#define NUM_MATRICES        3           // 3 Matrizen nebeneinander = 96 x 8 Pixel (zum Testen einer einzelnen: 1)
 #define MATRIX_WIDTH        32
 #define MATRIX_HEIGHT       8
 
@@ -40,16 +43,22 @@
 #define MAX_POWER_MILLIAMPS 2500        // Netzteil 3 A, Rest als Reserve fuer den ESP32
 
 // Laufschrift
-#define LAUFTEXT            "Dies ist ein erster Test einer Laufschrift . . . "
-#define TEXT_R              255         // Farbe Rot
-#define TEXT_G              0
-#define TEXT_B              0
-#define SCROLL_DELAY_MS     40          // ms pro Pixel-Schritt: kleiner = schneller (ausprobieren, F8)
+#define LAUFTEXT            "*** Prost Neujahr 2027 ***"
+#define SCROLL_DELAY_MS     60          // ms pro Pixel-Schritt: kleiner = schneller (vorher 40)
 #define SCROLL_GAP_MS       500         // Pause, nachdem der Text komplett herausgelaufen ist
 #define SCROLL_RIGHT_TO_LEFT true       // true: von rechts nach links (normal lesbar)
+#define START_CHECK_MS      3000        // Dauer der Anzeige "M1 M2 M3" beim Start (0 = aus)
 // -------------------------------------------------------------------------------------
 
 #include "LED_LAUFSCHRIFT.h"
+
+// Farbwechsel: je Durchlauf die naechste Farbe, danach wieder von vorne (max. 8 Farben)
+const uint16_t TEXT_COLORS[] = {
+  LedMatrix::rgb(255, 0, 0),            // 1. Durchlauf: ROT
+  LedMatrix::rgb(0, 255, 0),            // 2. Durchlauf: GRUEN
+  LedMatrix::rgb(0, 0, 255),            // 3. Durchlauf: BLAU
+};
+const uint8_t NUM_TEXT_COLORS = sizeof(TEXT_COLORS) / sizeof(TEXT_COLORS[0]);
 
 Laufschrift laufschrift;
 
@@ -67,7 +76,9 @@ void setup() {
   matrix.setTextWrap(false);           // Text nicht umbrechen, sondern seitlich herauslaufen lassen
   matrix.setTextSize(1);               // Standard-Schrift 5x7 (+1 Pixel Abstand)
 
-  laufschrift.begin(LAUFTEXT, LedMatrix::rgb(TEXT_R, TEXT_G, TEXT_B),
+  showMatrixNumbers(START_CHECK_MS);   // Kontrolle: welche Matrix ist M1, M2, M3?
+
+  laufschrift.begin(LAUFTEXT, TEXT_COLORS, NUM_TEXT_COLORS,
                     SCROLL_DELAY_MS, SCROLL_GAP_MS, SCROLL_RIGHT_TO_LEFT);
 
   Serial.printf("Matrizen: %u (%u x %u Pixel)  |  Daten-Pin: GPIO %u  |  Helligkeit: %u\n",

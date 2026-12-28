@@ -264,13 +264,16 @@ Einstellungen oben in der `.ino`:
 | Konstante | Wert | Bedeutung |
 |-----------|------|-----------|
 | `DATA_PIN` | 26 | **GPIO 26** – Datenleitung zu DIN Matrix 1 |
-| `NUM_MATRICES` | 1 | zunächst eine Matrix; nach dem Anschluss der anderen beiden auf **3** setzen |
+| `NUM_MATRICES` | 3 | alle drei Matrizen (96×8 Pixel); zum Testen einer einzelnen Matrix: 1 |
 | `BRIGHTNESS` | 30 | Helligkeit 0–255 |
-| `LAUFTEXT` | „Dies ist ein erster Test einer Laufschrift . . . “ | angezeigter Text |
-| `TEXT_R/G/B` | 255 / 0 / 0 | Farbe Rot |
-| `SCROLL_DELAY_MS` | 40 | ms pro Pixel-Schritt – **kleiner = schneller**, ausprobieren (F8) |
+| `LAUFTEXT` | „\*\*\* Prost Neujahr 2027 \*\*\*“ | angezeigter Text (vorher: „Dies ist ein erster Test einer Laufschrift . . . “) |
+| `TEXT_COLORS` | Rot, Grün, Blau | Farbwechsel: jeder Durchlauf in der nächsten Farbe, danach wieder von vorne (bis zu 8 Farben) |
+| `SCROLL_DELAY_MS` | 60 | ms pro Pixel-Schritt – **kleiner = schneller** (vorher 40, etwas langsamer gestellt) |
 | `SCROLL_GAP_MS` | 500 | Pause, nachdem der Text ganz herausgelaufen ist |
 | `SCROLL_RIGHT_TO_LEFT` | true | Laufrichtung von rechts nach links |
+| `START_CHECK_MS` | 3000 | beim Start 3 s „M1“, „M2“, „M3“ auf den Matrizen anzeigen (0 = aus) |
+
+**Startkontrolle:** Nach dem Einschalten steht von vorne gesehen links „M3“, in der Mitte „M2“ und rechts „M1“. Sitzt eine Nummer falsch oder bleibt eine Matrix dunkel, stimmen Reihenfolge oder Verkettung (DOUT → DIN) nicht.
 
 Die Laufschrift arbeitet ohne `delay()` (nicht blockierend), damit später WLAN und Weboberfläche nebenher laufen können. Der Serielle Monitor (115200 Baud) zeigt Einstellungen, Textbreite und jeden beendeten Durchlauf.
 
@@ -313,5 +316,5 @@ Alle Fragen sind geklärt.
 - [x] Phase 0 – alle Fragen F1–F10 geklärt (Tempo wird beim Testen ermittelt)
 - [ ] Phase 1 – eine Matrix aufgebaut
 - [x] Phase 2 – Pixel-Test erfolgreich (Mapping korrigiert, Kontrolltest OK)
-- [ ] Phase 3 – drei Matrizen verkettet
+- [ ] Phase 3 – drei Matrizen verkettet (Programm auf 3 Matrizen umgestellt, Test steht aus)
 - [ ] Phase 4 – Laufschrift V1 läuft (Programm erstellt, Test mit 1 Matrix steht aus)
