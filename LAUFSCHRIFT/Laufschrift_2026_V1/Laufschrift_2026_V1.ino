@@ -3,6 +3,7 @@
 // =====================================================================================
 //  Version 1: fest einprogrammierter Text, laeuft von rechts nach links,
 //             Farbe wechselt je Durchlauf: ROT -> GRUEN -> BLAU -> wieder ROT ...,
+//             die Sterne '*' werden als explodierende Silvester-Raketen animiert,
 //             Endlosschleife, ueber alle 3 Matrizen (96 x 8 Pixel).
 //             Beim Start wird 3 s lang "M1", "M2", "M3" auf den Matrizen angezeigt
 //             (Kontrolle von Reihenfolge und Verkettung).
@@ -47,6 +48,8 @@
 #define SCROLL_DELAY_MS     60          // ms pro Pixel-Schritt: kleiner = schneller (vorher 40)
 #define SCROLL_GAP_MS       500         // Pause, nachdem der Text komplett herausgelaufen ist
 #define SCROLL_RIGHT_TO_LEFT true       // true: von rechts nach links (normal lesbar)
+#define FIREWORKS           true        // true: die '*' im Text explodieren wie Silvester-Raketen
+#define FIREWORK_PERIOD_MS  1500        // Dauer einer Rakete (Aufstieg, Explosion, Pause) in ms
 #define START_CHECK_MS      3000        // Dauer der Anzeige "M1 M2 M3" beim Start (0 = aus)
 // -------------------------------------------------------------------------------------
 
@@ -79,7 +82,8 @@ void setup() {
   showMatrixNumbers(START_CHECK_MS);   // Kontrolle: welche Matrix ist M1, M2, M3?
 
   laufschrift.begin(LAUFTEXT, TEXT_COLORS, NUM_TEXT_COLORS,
-                    SCROLL_DELAY_MS, SCROLL_GAP_MS, SCROLL_RIGHT_TO_LEFT);
+                    SCROLL_DELAY_MS, SCROLL_GAP_MS, SCROLL_RIGHT_TO_LEFT,
+                    FIREWORKS, FIREWORK_PERIOD_MS);
 
   Serial.printf("Matrizen: %u (%u x %u Pixel)  |  Daten-Pin: GPIO %u  |  Helligkeit: %u\n",
                 NUM_MATRICES, TOTAL_WIDTH, MATRIX_HEIGHT, DATA_PIN, BRIGHTNESS);

@@ -271,7 +271,11 @@ Einstellungen oben in der `.ino`:
 | `SCROLL_DELAY_MS` | 60 | ms pro Pixel-Schritt – **kleiner = schneller** (vorher 40, etwas langsamer gestellt) |
 | `SCROLL_GAP_MS` | 500 | Pause, nachdem der Text ganz herausgelaufen ist |
 | `SCROLL_RIGHT_TO_LEFT` | true | Laufrichtung von rechts nach links |
+| `FIREWORKS` | true | die Sterne `*` im Text werden als explodierende Silvester-Raketen animiert (false = normale Sterne) |
+| `FIREWORK_PERIOD_MS` | 1500 | Dauer einer Rakete in ms (Aufstieg, Explosion, Pause) – kleiner = häufigeres Feuerwerk |
 | `START_CHECK_MS` | 3000 | beim Start 3 s „M1“, „M2“, „M3“ auf den Matrizen anzeigen (0 = aus) |
+
+**Feuerwerk-Effekt:** An jeder Stern-Position steigt eine kleine Rakete (orange Leuchtspur) von unten auf, zerplatzt mit einem weißen Blitz, die Funken fliegen in 8 Richtungen nach außen, werden bunt, sinken ab, funkeln und verglühen. Die Sterne zünden zeitversetzt, jede neue Rakete hat eine andere Farbe. Die Animation wird alle 20 ms neu gezeichnet, unabhängig vom Scroll-Tempo.
 
 **Startkontrolle:** Nach dem Einschalten steht von vorne gesehen links „M3“, in der Mitte „M2“ und rechts „M1“. Sitzt eine Nummer falsch oder bleibt eine Matrix dunkel, stimmen Reihenfolge oder Verkettung (DOUT → DIN) nicht.
 
