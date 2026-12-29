@@ -281,6 +281,39 @@ Einstellungen oben in der `.ino`:
 
 Die Laufschrift arbeitet ohne `delay()` (nicht blockierend), damit später WLAN und Weboberfläche nebenher laufen können. Der Serielle Monitor (115200 Baud) zeigt Einstellungen, Textbreite und jeden beendeten Durchlauf.
 
+### Phase 5 – Zeitgesteuerte Laufschrift (`Laufschrift_2027_V1`)
+
+Kopie von `Laufschrift_2026_V1`, erweitert um WLAN, Uhrzeit per NTP und eine Anzeige je nach Uhrzeit.
+
+**Programm:** [`Laufschrift_2027_V1/`](Laufschrift_2027_V1/)
+
+| Datei | Inhalt |
+|-------|--------|
+| `Laufschrift_2027_V1.ino` | Einstellungen (WLAN, Zeit, Texte, Hardware), Zeitplan und Ablauf |
+| `LED_LAUFSCHRIFT.h` | wie V1, zusätzlich Countdown-Anzeige auf der mittleren Matrix und großes Feuerwerk |
+| `ZEIT_WLAN.h` | WLAN-Verbindung (mit automatischem Neuverbinden), NTP-Zeit, Testmodus |
+
+**Zeitplan** (deutsche Zeit, Sommerzeit wird automatisch berücksichtigt):
+
+| Uhrzeit | Anzeige |
+|---------|---------|
+| 02:00:00 – 18:00:59 | a) dunkel (später evtl. News-Stream) |
+| 18:01:00 – 23:49:59 | b) „\*\*\* Herzlich willkommen Brigitta und Andreas \*\*\*“ – Laufschrift mit Farbwechsel und Feuerwerk-Sternen wie V1 |
+| 23:50:00 – 23:59:00 | c) Countdown im 10-Sekunden-Takt auf der **mittleren Matrix**: `10:00`, `09:50` … `01:00` (gold) |
+| 23:59:01 – 23:59:59 | d) Countdown im Sekundentakt `59` … `1` auf der mittleren Matrix (die letzten 10 Sekunden rot) |
+| 00:00:00 | `0` (Ende des Countdowns, 1 Sekunde) |
+| 00:00:01 – 00:00:59 | e) großes Feuerwerk über alle 3 Matrizen (10 Raketen gleichzeitig, zufällige Positionen und Farben) |
+| 00:01:00 – 01:59:59 | f) „\*\*\* Prost Neujahr 2027 \*\*\*“ – wie V1 |
+| ohne gültige Uhrzeit | Begrüßungstext b), bis WLAN und NTP-Zeit da sind |
+
+**WLAN:** SSID `FoehrFriends`. Das Passwort wird erst beim Aufspielen in `WIFI_PASSWORD` eingetragen – **die Datei danach nicht mit Passwort committen** (vor dem Commit wieder `""` eintragen).
+
+**Testmodus:** Damit man nicht bis Mitternacht warten muss: `TEST_START_TIME` z. B. auf `"23:49:30"` setzen. Dann läuft ab dem Einschalten eine simulierte Uhr ab dieser Zeit (WLAN wird dafür nicht gebraucht). Für den echten Betrieb wieder `""` eintragen.
+
+Der Serielle Monitor (115200 Baud) zeigt WLAN-Status, IP-Adresse, jeden Moduswechsel mit Uhrzeit und die Countdown-Werte.
+
+GPIO-Belegung unverändert: **GPIO 26** = Datenleitung zu den Matrizen; WLAN braucht keine GPIOs.
+
 ### Spätere Ausbaustufen (nur als Ausblick, nicht Teil von V1)
 - Text, Farbe, Geschwindigkeit und Helligkeit über eine **WLAN-Weboberfläche** einstellen (wie bei den Wortuhren, gespeichert mit `Preferences`).
 - Deutsche **Umlaute** (ä, ö, ü, ß) – die Standard-Schrift braucht dafür eine Anpassung.
@@ -322,3 +355,4 @@ Alle Fragen sind geklärt.
 - [x] Phase 2 – Pixel-Test erfolgreich (Mapping korrigiert, Kontrolltest OK)
 - [ ] Phase 3 – drei Matrizen verkettet (Programm auf 3 Matrizen umgestellt, Test steht aus)
 - [ ] Phase 4 – Laufschrift V1 läuft (Programm erstellt, Test mit 1 Matrix steht aus)
+- [ ] Phase 5 – zeitgesteuerte Laufschrift 2027_V1 (Programm erstellt, Test steht aus)
