@@ -5,7 +5,7 @@
 //  Neu:   WLAN + Uhrzeit per NTP; je nach Uhrzeit unterschiedliche Anzeige:
 //
 //    02:00:00 - 18:00:59   a) dunkel (keine Schrift)            - spaeter evtl. News
-//    18:01:00 - 23:49:59   b) "*** Herzlich willkommen Brigitta und Andreas ***"
+//    18:01:00 - 23:49:59   b) "*** Herzlich Willkommen Brigitta und Andreas ***"
 //    23:50:00 - 23:59:00   c) Countdown im 10-Sekunden-Takt (mm:ss) auf der mittleren Matrix
 //    23:59:01 - 23:59:59   d) Countdown im Sekundentakt 59 ... 1 auf der mittleren Matrix
 //    00:00:00              Countdown-Ende "0"
@@ -62,7 +62,7 @@
 #define MAX_POWER_MILLIAMPS 2500        // Netzteil 3 A, Rest als Reserve fuer den ESP32
 
 // Texte
-#define TEXT_WILLKOMMEN     "*** Herzlich willkommen Brigitta und Andreas ***"
+#define TEXT_WILLKOMMEN     "*** Herzlich Willkommen Brigitta und Andreas ***"
 #define TEXT_NEUJAHR        "*** Prost Neujahr 2027 ***"
 
 // Laufschrift
@@ -112,7 +112,13 @@ Modus modusFuerZeit(int32_t sec) {
 Modus  aktuellerModus = (Modus)-1;
 String letzteAnzeige;                  // Countdown nur neu zeichnen, wenn sich der Wert aendert
 
+const char *laufenderText = nullptr;   // welcher Text gerade laeuft (nullptr = keiner)
+
+// Startet einen Text. Laeuft derselbe Text bereits, wird er NICHT neu gestartet -
+// sonst wuerde der Farbwechsel jedes Mal wieder bei ROT beginnen (Korrektur 30.12.2026).
 void startLaufschrift(const char *text) {
+  if (laufenderText == text) return;
+  laufenderText = text;
   laufschrift.begin(text, TEXT_COLORS, NUM_TEXT_COLORS,
                     SCROLL_DELAY_MS, SCROLL_GAP_MS, SCROLL_RIGHT_TO_LEFT,
                     FIREWORKS, FIREWORK_PERIOD_MS);
@@ -123,6 +129,7 @@ void modusWechsel(Modus neu) {
   aktuellerModus = neu;
   letzteAnzeige  = "";
   Serial.printf("[%s] Modus: %s\n", timeString().c_str(), modusName[neu]);
+  if (neu != M_KEINE_ZEIT && neu != M_WILLKOMMEN && neu != M_NEUJAHR) laufenderText = nullptr;
   switch (neu) {
     case M_DUNKEL:        FastLED.clear(true);               break;
     case M_KEINE_ZEIT:
@@ -158,8 +165,15 @@ void loop() {
   handleWifi();
 
   int32_t sec;
-  bool zeitOk = getSecondsOfDay(sec);
-  Modus soll  = zeitOk ? modusFuerZeit(sec) : M_KEINE_ZEIT;
+  static bool    zeitWarSchonOk = false;
+  static int32_t letzteSec      = 0;
+  if (getSecondsOfDay(sec)) {
+    zeitWarSchonOk = true;
+    letzteSec      = sec;
+  } else if (zeitWarSchonOk) {
+    sec = letzteSec;                   // Sicherheitsnetz: einmal gueltige Zeit nie wieder "verlieren"
+  }
+  Modus soll = zeitWarSchonOk ? modusFuerZeit(sec) : M_KEINE_ZEIT;
   if (soll != aktuellerModus) modusWechsel(soll);
 
   switch (aktuellerModus) {

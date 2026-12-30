@@ -59,6 +59,17 @@ void handleWifi() {
   }
 }
 
+// Lokale Zeit direkt aus der internen Uhr lesen.
+// HINWEIS: getLocalTime(&ti, 0) des ESP32-Pakets darf hier NICHT verwendet werden - es meldet
+// gelegentlich "keine Zeit", wenn waehrend des Aufrufs die Millisekunde weiterspringt.
+// Folge war ein kurzes Springen in einen anderen Modus (Flackern beim Countdown,
+// Aufblitzen einzelner LEDs im Dunkelmodus). Korrigiert am 30.12.2026.
+bool readLocalTime(struct tm &ti) {
+  time_t now = time(nullptr);
+  localtime_r(&now, &ti);
+  return ti.tm_year >= (2024 - 1900);                        // erst nach NTP-Synchronisierung gueltig
+}
+
 // Aktuelle Uhrzeit als Sekunden seit Mitternacht (0 .. 86399).
 // Rueckgabe false, solange noch keine gueltige Zeit vorliegt.
 bool getSecondsOfDay(int32_t &sec) {
@@ -67,8 +78,7 @@ bool getSecondsOfDay(int32_t &sec) {
     return true;
   }
   struct tm ti;
-  if (!getLocalTime(&ti, 0)) return false;                   // 0 = nicht warten
-  if (ti.tm_year < (2024 - 1900)) return false;              // noch nicht synchronisiert
+  if (!readLocalTime(ti)) return false;                      // noch nicht synchronisiert
   sec = ti.tm_hour * 3600L + ti.tm_min * 60L + ti.tm_sec;
   return true;
 }
@@ -82,7 +92,7 @@ String timeString() {
     snprintf(buf, sizeof(buf), "TEST %02ld:%02ld:%02ld", (long)(sec / 3600), (long)(sec / 60 % 60), (long)(sec % 60));
   } else {
     struct tm ti;
-    getLocalTime(&ti, 0);
+    readLocalTime(ti);
     strftime(buf, sizeof(buf), "%d.%m.%Y %H:%M:%S", &ti);
   }
   return String(buf);

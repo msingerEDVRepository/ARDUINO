@@ -298,7 +298,7 @@ Kopie von `Laufschrift_2026_V1`, erweitert um WLAN, Uhrzeit per NTP und eine Anz
 | Uhrzeit | Anzeige |
 |---------|---------|
 | 02:00:00 – 18:00:59 | a) dunkel (später evtl. News-Stream) |
-| 18:01:00 – 23:49:59 | b) „\*\*\* Herzlich willkommen Brigitta und Andreas \*\*\*“ – Laufschrift mit Farbwechsel und Feuerwerk-Sternen wie V1 |
+| 18:01:00 – 23:49:59 | b) „\*\*\* Herzlich Willkommen Brigitta und Andreas \*\*\*“ – Laufschrift mit Farbwechsel und Feuerwerk-Sternen wie V1 |
 | 23:50:00 – 23:59:00 | c) Countdown im 10-Sekunden-Takt auf der **mittleren Matrix**: `10:00`, `09:50` … `01:00` (gold) |
 | 23:59:01 – 23:59:59 | d) Countdown im Sekundentakt `59` … `1` auf der mittleren Matrix (die letzten 10 Sekunden rot) |
 | 00:00:00 | `0` (Ende des Countdowns, 1 Sekunde) |
